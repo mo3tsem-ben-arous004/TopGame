@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- دوال مساعدة للتحقق من الصلاحيات ---
+
+    // التحقق من دور محدد
+    function hasRole(role) {
+      return request.auth != null && request.auth.token.role == role;
+    }
+
+    // التحقق مما إذا كان المستخدم موظفاً (كاشير، مدير، أو مالك)
+    function isStaff() {
+      return request.auth != null && (request.auth.token.role in ['owner', 'manager', 'cashier']);
+    }
+
+    // --- مجموعات الـ ERP الأساسية ---
+
+    // الفواتير: السجلات المالية
+    match /invoices/{invoiceId} {
+      allow read: if isStaff();
+      // الكاشير يمكنه الإنشاء ولكن لا يمكنه التعديل/الحذف للفواتير السابقة
+      // المدراء والملاك يمكنهم التعديل (مثل إلغاء فاتورة)
+      allow create: if isStaff();
+      allow update: if hasRole('manager') || hasRole('owner');
+      allow delete: if hasRole('owner');
+    }
+
+    // المنتجات والمخزون
+    match /products/{productId} {
+      allow read: if isStaff() || true; // العامة قد يحتاجون القراءة لعرض القائمة
+      allow write: if hasRole('manager') || hasRole('owner');
+    }
+
+    // حركات المخزون (سجل التدقيق)
+    match /inventory_movements/{movementId} {
+      allow read: if hasRole('manager') || hasRole('owner');
+      allow create: if isStaff(); // عمليات النظام/الكاشير تنشئ حركات
+      allow update, delete: if false; // سجل غير قابل للتغيير (Immutable)
+    }
+
+    // جلسات اللعب
+    match /sessions/{sessionId} {
+      allow read: if isStaff();
+      allow write: if isStaff();
+    }
+    
+    // دفتر القيود المحاسبية (صارم جداً)
+    match /journal_entries/{entryId} {
+      allow read: if hasRole('owner');
+      allow write: if false; // فقط الوظائف السحابية (Cloud Functions) يمكنها الكتابة هنا
+    }
+
+    // الموارد البشرية والورديات
+    match /employees/{empId} {
+      allow read: if hasRole('manager') || hasRole('owner');
+      allow write: if hasRole('owner');
+    }
+
+    match /shifts/{shiftId} {
+      allow read: if isStaff();
+      allow write: if hasRole('manager') || hasRole('owner');
+    }
+    
+    // التقارير
+    match /reports/{reportId} {
+      allow read: if hasRole('manager') || hasRole('owner');
+      allow write: if false; // يتم إنشاؤها بواسطة الوظائف السحابية
+    }
+
+    // --- المجموعات القديمة / الحالية (للتوافق) ---
+    match /menu_items/{itemId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /gaming_devices/{deviceId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /orders/{orderId} {
+      allow read, write: if true; // مؤقت: يحتاج لتقييد أكثر لطلبات العملاء
+    }
+  }
+}

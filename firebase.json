@@ -1,0 +1,35 @@
+{
+  "hosting": {
+    "public": "frontend",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/menu",
+        "destination": "/customer/index.html"
+      },
+      {
+        "source": "/order",
+        "destination": "/customer/index.html"
+      },
+      {
+        "source": "/games",
+        "destination": "/customer/games.html"
+      },
+      {
+        "source": "**",
+        "destination": "/customer/welcome.html"
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": {
+    "source": "functions"
+  }
+}

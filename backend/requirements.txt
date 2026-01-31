@@ -1,0 +1,12 @@
+Flask==3.0.0
+Flask-CORS==4.0.0
+Flask-SocketIO==5.3.5
+SQLAlchemy==2.0.23
+qrcode[pil]==7.4.2
+python-socketio==5.10.0
+eventlet==0.33.3
+Pillow==10.1.0
+firebase-admin
+reportlab==4.0.8
+arabic-reshaper==3.0.0
+python-bidi==0.4.2

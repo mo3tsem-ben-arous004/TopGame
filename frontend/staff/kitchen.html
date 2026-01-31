@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شاشة المطبخ - التحضير</title>
+    <link rel="stylesheet" href="/staff/styles.css">
+    <style>
+        .kitchen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-glass);
+            margin-bottom: 30px;
+            border-radius: 16px;
+        }
+
+        .clock {
+            font-family: monospace;
+            font-size: 2rem;
+            color: var(--primary);
+            font-weight: bold;
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .kitchen-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .kitchen-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+
+        .kitchen-card.status-new {
+            border-top: 6px solid var(--danger);
+        }
+
+        .kitchen-card.status-preparing {
+            border-top: 6px solid var(--warning);
+        }
+
+        .card-header {
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .table-badge {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 15px;
+            border-radius: 8px;
+        }
+
+        .order-items {
+            padding: 15px;
+            flex: 1;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-glass);
+            font-size: 1.3rem;
+        }
+        .item-row:last-child { border-bottom: none; }
+
+        .item-qty {
+            background: var(--primary);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .card-actions {
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-start {
+            background: var(--warning);
+            color: #000;
+        }
+        .btn-start:hover { box-shadow: 0 0 20px rgba(245, 158, 11, 0.4); }
+
+        .btn-finish {
+            background: var(--success);
+            color: white;
+        }
+        .btn-finish:hover { box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+
+        @keyframes pulse-border {
+            0% { border-color: rgba(239, 68, 68, 0.2); }
+            50% { border-color: rgba(239, 68, 68, 1); box-shadow: 0 0 20px rgba(239, 68, 68, 0.4); }
+            100% { border-color: rgba(239, 68, 68, 0.2); }
+        }
+
+        .status-new {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div style="padding: 20px;">
+        <header class="kitchen-header">
+            <h1 style="margin:0; text-shadow: 0 0 10px rgba(255,255,255,0.2);">👨‍🍳 شاشة المطبخ</h1>
+            <div class="clock" id="clock">00:00:00</div>
+        </header>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>جاري الاتصال بالنظام...</p>
+        </div>
+
+        <div id="kitchenGrid" class="kitchen-grid" style="display:none;">
+            <!-- Orders injected via JS -->
+        </div>
+        
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">✅</div>
+            <h2>لا توجد طلبات نشطة</h2>
+            <p>بانتظار وصول طلبات جديدة...</p>
+        </div>
+    </div>
+
+    <!-- Audio for new orders -->
+    <script src="/assets/js/socket.io.min.js"></script>
+    <script src="/staff/kitchen.js"></script>
+</body>
+</html>

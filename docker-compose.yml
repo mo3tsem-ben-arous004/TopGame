@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./database:/app/database
+      - ./frontend/assets/images:/app/frontend/assets/images
+    restart: always
+    environment:
+      - TZ=Africa/Tripoli

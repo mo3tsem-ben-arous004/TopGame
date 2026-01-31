@@ -1,0 +1,86 @@
+/* ... (Existing styles include) ... */
+/* Append QR styles */
+
+.qr-container {
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.qr-controls {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(255,255,255,0.1);
+    width: 100%;
+    max-width: 500px;
+}
+
+.qr-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Printable Card Design */
+.printable-card {
+    background: white;
+    color: black;
+    width: 300px;
+    padding: 2rem;
+    border-radius: 1rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 2px solid #000;
+}
+
+.card-header h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+}
+
+.card-header p {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.printable-card img {
+    width: 200px;
+    height: 200px;
+    display: block;
+    margin: 0 auto 1.5rem;
+}
+
+.card-footer h2 {
+    font-size: 2rem;
+    font-weight: 900;
+    border-top: 2px solid #eee;
+    padding-top: 1rem;
+}
+
+/* Print Specific Styles */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .printable-card, .printable-card * {
+        visibility: visible;
+    }
+    .printable-card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: none;
+        width: 100%;
+        max-width: 400px;
+        border: 2px solid black;
+    }
+}

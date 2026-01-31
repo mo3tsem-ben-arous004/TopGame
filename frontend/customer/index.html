@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>القائمة - اطلب الآن</title>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/customer/styles.css?v=2.0">
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="header-left">
+            <button class="btn-icon-alt" onclick="window.history.back()" title="رجوع">
+              <span class="icon">🔙</span>
+            </button>
+            <div class="table-info-badge">
+              <span class="badge-label">طاولة</span>
+              <span class="badge-number" id="tableNumber">-</span>
+            </div>
+        </div>
+
+        <div class="logo-group">
+            <img src="/assets/logo.jpg" alt="Top Game" class="logo-img-small">
+            <span class="logo-text">TOP GAME</span>
+        </div>
+
+        <div class="header-right">
+            <button class="btn-icon-alt" onclick="loadMyOrders()" title="طلباتي">
+                <span class="icon">📜</span>
+            </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Category Tabs -->
+    <div class="categories">
+      <button class="category-btn active" data-category="all">
+        <span class="category-icon">🍽️</span>
+        <span>الكل</span>
+      </button>
+      <button class="category-btn" data-category="drinks">
+        <span class="category-icon">☕</span>
+        <span>مشروبات</span>
+      </button>
+      <button class="category-btn" data-category="snacks">
+        <span class="category-icon">🍟</span>
+        <span>وجبات خفيفة</span>
+      </button>
+      <button class="category-btn" data-category="extras">
+        <span class="category-icon">➕</span>
+        <span>إضافات</span>
+      </button>
+    </div>
+
+    <!-- Menu Items Grid -->
+    <main class="main-content">
+      <div class="menu-grid" id="menuGrid">
+        <!-- Menu items will be loaded here -->
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-spinner" id="loading" style="display: none;"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" style="display: none">
+        <span class="empty-icon">🔍</span>
+        <p>لا توجد عناصر في هذه الفئة</p>
+      </div>
+    </main>
+
+    <!-- Floating Cart Button -->
+    <button class="cart-fab" id="cartFab" style="display: none">
+      <span class="cart-icon">🛒</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>سلة الطلبات</h2>
+          <button class="close-btn" id="closeCart">✕</button>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+          <!-- Cart items will be loaded here -->
+        </div>
+
+        <div class="cart-empty" id="cartEmpty">
+          <span class="empty-icon">🛒</span>
+          <p>السلة فارغة</p>
+          <small>أضف بعض العناصر من القائمة</small>
+        </div>
+
+        <div class="cart-footer" id="cartFooter" style="display: none">
+          <div class="cart-total">
+            <span>المجموع</span>
+            <span class="total-price" id="totalPrice">0 د.ل</span>
+          </div>
+          <button class="btn-primary btn-large" id="confirmOrder">
+            <span>تأكيد الطلب</span>
+            <span>✓</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Status Modal -->
+    <div class="modal" id="statusModal">
+      <div class="modal-content status-content">
+        <div class="modal-header">
+             <h2>حالة الطلب</h2>
+             <button class="close-btn" id="closeStatus">✕</button>
+        </div>
+
+        <div class="status-body">
+          <div class="status-icon" id="statusIcon">⏳</div>
+          <h3 class="status-title" id="statusTitle">تم استلام طلبك</h3>
+          <p class="status-message" id="statusMessage">
+            سيتم تحضير طلبك قريباً
+          </p>
+
+          <div class="status-steps">
+            <div class="status-step active" data-status="new">
+              <div class="step-icon">📝</div>
+              <div class="step-label">تم الاستلام</div>
+            </div>
+            <div class="status-step" data-status="preparing">
+              <div class="step-icon">👨‍🍳</div>
+              <div class="step-label">قيد التحضير</div>
+            </div>
+            <div class="status-step" data-status="ready">
+              <div class="step-icon">✅</div>
+              <div class="step-label">جاهز</div>
+            </div>
+          </div>
+
+          <div class="order-number">
+            <small>رقم الطلب</small>
+            <strong id="orderNumber">#-</strong>
+          </div>
+          
+          <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+              <button onclick="announceStatus('test')" style="background: transparent; border: 1px solid var(--border-glass-light); color: var(--text-muted); padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">
+                🔊 جرب الصوت
+              </button>
+              <button onclick="unlockAudio()" style="background: transparent; border: 1px solid var(--border-glass-light); color: var(--text-muted); padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">
+                🔔 تفعيل الإشعارات
+              </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+      <span class="toast-icon">✓</span>
+      <span class="toast-message" id="toastMessage"></span>
+    </div>
+
+
+
+    <!-- Order History Modal -->
+    <div class="modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📜 طلباتي السابقة</h2>
+                <button class="close-btn" onclick="closeModal('historyModal')">✕</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- Items loaded via JS -->
+            </div>
+            <div class="cart-empty" id="historyEmpty" style="display: none;">
+                <span class="empty-icon">📭</span>
+                <p>لا يوجد سجل طلبات</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="scrollToTop()">
+            <span class="nav-icon">🍴</span>
+            <span class="nav-label">المنيو</span>
+        </button>
+        <button class="nav-item" onclick="loadMyOrders()">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">طلباتي</span>
+        </button>
+        <button class="nav-item" id="bottomCartBtn" onclick="toggleCart()">
+            <div class="nav-icon-wrapper">
+                <span class="nav-icon">🛒</span>
+                <span class="cart-badge" id="bottomCartCount">0</span>
+            </div>
+            <span class="nav-label">السلة</span>
+        </button>
+    </nav>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script src="/assets/js/socket.io.min.js"></script>
+    <script src="/customer/app.js"></script>
+    <script>
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function toggleCart() {
+            document.getElementById('cartModal').classList.add('active');
+        }
+    </script>
+  </body>
+</html>
